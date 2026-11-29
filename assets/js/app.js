@@ -303,6 +303,7 @@ const CS = {
     register:'M12 20.5h8.5M16.6 4a2.1 2.1 0 0 1 3 3L7.5 19.1l-4 1 1-4z',
     statportal:'M4 20h16M7 16V9M12 16V5M17 16v-4',
     rulebook:'M5 4.6A1.6 1.6 0 0 1 6.6 3H20v14.6H6.6A1.6 1.6 0 0 0 5 19.2zM5 19.2A1.6 1.6 0 0 0 6.6 21H20M9 7.4h7M9 11h5',
+    volunteer:'M12 20.5s-7.5-4.6-7.5-10a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.4-7.5 10-7.5 10z',
     calendar:'M3.2 8.6h17.6M7.6 3.4v3.2M16.4 3.4v3.2M4.4 6.2h15.2a1.2 1.2 0 0 1 1.2 1.2v12.4a1.2 1.2 0 0 1-1.2 1.2H4.4a1.2 1.2 0 0 1-1.2-1.2V7.4a1.2 1.2 0 0 1 1.2-1.2z'
   },
   // Stat Portal switch. While true the portal shows as locked everywhere and
@@ -321,7 +322,8 @@ const CS = {
   },
   // social + contact, used by the footer and the mobile "More" sheet
   social:{ instagram:"https://www.instagram.com/coptichoops/", youtube:"https://www.youtube.com/@Coptichoops",
-           email:"coptichoops@gmail.com" },
+           email:"coptichoops@gmail.com",
+           volunteer:"https://form.jotform.com/263184253177056" },
   nav(active){
     const links = [["./","Home"],["schedule","Schedule"],["teams","Teams"],
       ["players","Players"],["stats","Stats"],["standings","Standings"],["history","History"],
@@ -354,7 +356,7 @@ const CS = {
     });
     // ---- mobile bottom tab bar: 4 main tabs + a "More" sheet ----
     const main = links.slice(0,4), extra = [["stats","Stats"],["standings","Standings"],["history","History"],
-      ["gallery","Gallery"],["calendar","Calendar"],["assets/docs/TCBL-Rulebook.pdf","Rulebook"]];
+      ["gallery","Gallery"],["calendar","Calendar"],["assets/docs/TCBL-Rulebook.pdf","Rulebook"],[this.social.volunteer,"Volunteer"]];
     const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${this.icons[k]}"/></svg>`;
     const inMore = extra.some(([,l])=>l.toLowerCase()===active);
@@ -370,7 +372,7 @@ const CS = {
     sheet.className = "sheet";
     sheet.innerHTML = `<div class="sheet-scrim"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-label="More pages">
       <div class="sheet-grab" aria-hidden="true"></div>
-      <div class="sheet-grid">${extra.map(([h,l])=>{ const k = l.toLowerCase(), on = k===active, pdf = /\.pdf$/.test(h);
+      <div class="sheet-grid">${extra.map(([h,l])=>{ const k = l.toLowerCase(), on = k===active, pdf = /\.pdf$|^https?:/.test(h);
         return `<a href="${h}" class="${on?"on":""}"${on?' aria-current="page"':""}${pdf?' target="_blank" rel="noopener"':""}>${icon(this.icons[k]?k:"more")}<span>${l}</span></a>`;}).join("")}</div>
       <div class="sheet-social"><a href="${this.social.instagram}" target="_blank" rel="noopener">${this.glyph.ig} @coptichoops</a>
         <a href="${this.social.youtube}" target="_blank" rel="noopener">${this.glyph.yt} Live on YouTube</a></div></div>`;
@@ -610,6 +612,7 @@ const CS = {
         <a href="assets/docs/TCBL-Rulebook.pdf" target="_blank" rel="noopener">Rulebook</a>
         <a href="${this.social.instagram}" target="_blank" rel="noopener">Instagram</a>
         <a href="${this.social.youtube}" target="_blank" rel="noopener">YouTube</a>
+        <a href="${this.social.volunteer}" target="_blank" rel="noopener">Volunteer</a>
         <a href="mailto:${this.social.email}">Email us</a>
         ${this.portalLocked ? "" : this.portalLink()}
       </nav>
