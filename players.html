@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://coptichoops.com/players"><meta property="og:image" content="https://coptichoops.com/assets/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://coptichoops.com/assets/img/og.jpg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261115e"></head><body>
+<link rel="stylesheet" href="assets/css/style.css?v=20261130a"></head><body>
 <header id="topbar" class="topbar"></header>
 <section class="page-head"><div class="wrap"><h1>Players</h1></div></section>
 <section class="section first"><div class="wrap">
@@ -23,7 +23,8 @@
     <span class="tabwrap"><button data-f="s5" class="on">Season 5</button></span>
     <span class="tabwrap"><button data-f="all">All-time</button></span></div>
   <div class="p-tools"><input class="p-search" id="q" type="search" placeholder="Search by name" autocomplete="off" aria-label="Search players">
-    <span class="p-count" id="count"></span></div>
+    <span class="p-count" id="count"></span>
+    <div class="seg p-view" id="pview" role="group" aria-label="View"><button type="button" data-v="cards" aria-pressed="false">Cards</button><button type="button" data-v="list" aria-pressed="false">List</button></div></div>
   <div class="people list" id="grid"><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div></div>
 </div></section>
 <script src="assets/js/app.js?v=20261129a"></script>
@@ -40,13 +41,71 @@ CS.nav("players"); CS.footer();
     // captains first, then everyone A to Z by last name
     list.sort((a,b)=> (b.cap5-a.cap5) || last(a.name).localeCompare(last(b.name)) || a.name.localeCompare(b.name));
     document.getElementById("count").textContent = `${list.length} player${list.length===1?"":"s"}`;
-    document.getElementById("grid").innerHTML = list.map(p=>{
-      const team = filter==="s5" ? (p.seasons[5] ? p.seasons[5].team : null) : p.team;
+    const grid = document.getElementById("grid");
+    grid.className = view==="cards" ? "tcards" : "people list";
+    grid.innerHTML = list.map(p=>{
+      const s = filter==="s5" ? p.seasons[5] : null;
+      const team = filter==="s5" ? (s ? s.team : null) : p.team;
+      if(view==="cards") return card(p, team, s ? s.num : p.num);
       const tag = p.cap5 ? CS.badge("cap") : p.seasonList.length ? "" : CS.badge("new");
       return `<a class="person" href="player?p=${p.slug}">${CS.avatar(p)}
         <span class="person-t"><b>${p.name}</b>${team?`<span class="person-m">${CS.teamShort(team,"sm")}</span>`:""}</span>${tag}</a>`;
     }).join("") || `<p class="note">No players match “${q.value}”.</p>`;
   };
+  // ---- trading cards: photo and team on the front, career numbers on the back ----
+  const LIGHT = ["#ffffff","#ccba92","#67aade","#b2d034"];
+  const f1 = n => n.toFixed(1);
+  function card(p, team, num){
+    const c = CS.colors[team] || {bg:"#1b405e",fg:"#ffffff"}, light = LIGHT.includes(c.bg.toLowerCase());
+    const played = p.seasonList.filter(n=>n<5), t = p.tot;
+    const mark = `<span class="tc-team">${team||"Free agent"}</span>`;
+    const face = p.photo ? `<img class="tc-photo" src="${p.photo}" alt="" loading="lazy">`
+      : `<span class="tc-ini" aria-hidden="true">${CS.initials(p.name)}</span>`;
+    const back = t.gp ? `<dl class="tc-stats">
+          <div><dt>PPG</dt><dd>${f1(t.ppg)}</dd></div><div><dt>RPG</dt><dd>${f1(t.rpg)}</dd></div>
+          <div><dt>APG</dt><dd>${f1(t.apg)}</dd></div><div><dt>Games</dt><dd>${t.gp}</dd></div></dl>
+        <p class="tc-line">${played.length} season${played.length===1?"":"s"} · ${played.map(n=>"S"+n).join(" ")}</p>`
+      : `<p class="tc-rookie"><b>Rookie</b>First season in the league. Stats start Jan 3.</p>`;
+    return `<div class="tc${light?" light":""}" style="--tc:${c.bg};--tc-fg:${c.fg}">
+      <div class="tc-in">
+        <div class="tc-face tc-front">
+          <div class="tc-pic">${face}${num!=null&&num!==""?`<span class="tc-num">${num}</span>`:""}${p.cap5&&filter==="s5"?`<span class="tc-cap" title="Captain">C</span>`:""}</div>
+          <div class="tc-band">${mark}<b class="tc-name">${p.name}</b></div>
+          <button type="button" class="tc-flip" aria-label="Show ${p.name}'s stats"></button>
+        </div>
+        <div class="tc-face tc-back" aria-hidden="true">
+          <span class="eyebrow">${team||"TCBL"}${num!=null&&num!==""?` · #${num}`:""}</span>
+          <b class="tc-name">${p.name}</b>
+          ${p.titles.length?`<span class="tc-titles">${"★".repeat(p.titles.length)} ${p.titles.length===1?"Champion":p.titles.length+"× champion"} (${p.titles.map(n=>"S"+n).join(", ")})</span>`:""}
+          ${back}
+          <a class="tc-more" href="player?p=${p.slug}" tabindex="-1">Full profile ›</a>
+          <button type="button" class="tc-flip" aria-label="Back to ${p.name}'s card" tabindex="-1"></button>
+        </div>
+      </div></div>`;
+  }
+  // flip on tap; only one card shows its back at a time
+  document.getElementById("grid").addEventListener("click", e=>{
+    const b = e.target.closest(".tc-flip"); if(!b) return;
+    const tc = b.closest(".tc"), open = !tc.classList.contains("flipped");
+    document.querySelectorAll(".tc.flipped").forEach(x=>{ if(x!==tc) setFlip(x,false); });
+    setFlip(tc, open);
+    (open ? tc.querySelector(".tc-more") : tc.querySelector(".tc-front .tc-flip")).focus({preventScroll:true});
+  });
+  function setFlip(tc, on){
+    tc.classList.toggle("flipped", on);
+    tc.querySelector(".tc-front").toggleAttribute("aria-hidden", on);
+    tc.querySelector(".tc-back").toggleAttribute("aria-hidden", !on);
+    tc.querySelectorAll(".tc-front button").forEach(x=>x.tabIndex = on ? -1 : 0);
+    tc.querySelectorAll(".tc-back a, .tc-back button").forEach(x=>x.tabIndex = on ? 0 : -1);
+  }
+  // a saved choice wins; otherwise phones open on the list and wider screens on cards
+  const saved = localStorage.getItem("tcbl-pview");
+  let view = saved==="list" || saved==="cards" ? saved : matchMedia("(max-width: 767px)").matches ? "list" : "cards";
+  const vbtns = document.querySelectorAll("#pview button");
+  const setView = v=>{ view = v; localStorage.setItem("tcbl-pview", v);
+    vbtns.forEach(b=>{ const on = b.dataset.v===v; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); }); render(); };
+  vbtns.forEach(b=>b.onclick=()=>setView(b.dataset.v));
+  vbtns.forEach(b=>{ const on = b.dataset.v===view; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
   document.querySelectorAll("#ptabs button").forEach(b=>b.onclick=()=>{
     document.querySelectorAll("#ptabs button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
     filter = b.dataset.f; render(); });
