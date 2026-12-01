@@ -648,8 +648,9 @@ details.glog .tbl td:first-child,details.glog .tbl th:first-child{background:var
 .p-view{margin:0;padding:0;overflow:visible;flex:0 0 auto}
 .p-view button{min-height:34px;padding:0 14px;font-size:13.5px}
 .tcards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.tc{position:relative;aspect-ratio:5/7;perspective:1100px;--tc:#1b405e;--tc-fg:#fff}
-.tc-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s var(--ease)}
+.tc{position:relative;aspect-ratio:5/7;perspective:1100px;--tc:#1b405e;--tc-fg:#fff;contain:layout style}
+.tc-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .38s cubic-bezier(.25,.8,.25,1)}
+.tc.flipping .tc-in{will-change:transform}
 .tc.flipped .tc-in{transform:rotateY(180deg)}
 .tc-face{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;
   backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--tc);padding:5px}
@@ -667,10 +668,8 @@ details.glog .tbl td:first-child,details.glog .tbl th:first-child{background:var
 .tc-team{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
 .tc-name{display:block;max-width:100%;font:400 13.5px/1.05 var(--font-disp);text-transform:uppercase;letter-spacing:.01em;
   overflow-wrap:anywhere}
-.tc-flip{position:absolute;inset:0;z-index:1;border:0;background:none;cursor:pointer;border-radius:var(--r)}
+.tc-flip{position:absolute;inset:0;z-index:1;border:0;background:none;cursor:pointer;border-radius:var(--r);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .tc-flip:focus-visible{outline-offset:-3px}
-.tc-front:hover .tc-photo{transform:scale(1.03)}
-.tc-photo{transition:transform .4s var(--ease)}
 .tc-back{transform:rotateY(180deg);padding:14px 12px 12px;gap:8px;color:var(--text);
   background:linear-gradient(180deg,var(--tc) 0 6px,var(--surface) 6px)}
 .tc-back .eyebrow{color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -689,6 +688,26 @@ details.glog .tbl td:first-child,details.glog .tbl th:first-child{background:var
 @media (min-width:640px){ .tc-name{font-size:15px} }
 @media (min-width:1024px){ .tcards{grid-template-columns:repeat(5,1fr);gap:16px} .tc-ini{font-size:64px} }
 @media (prefers-reduced-motion:reduce){ .tc-in{transition:none} }
+/* card backs: everything has to fit inside the card at every width */
+.tc-back>*{flex-shrink:0}
+.tc-back .tc-name,.tc-titles{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-titles~.tc-line{display:none}
+@media (max-width:639px){
+  .tc-back{padding:9px;gap:5px}
+  .tc-back .tc-name{font-size:15px}
+  .tc-titles{font-size:11px}
+  .tc-stats{gap:5px}
+  .tc-stats div{padding:4px 7px}
+  .tc-stats dt{font-size:9.5px}
+  .tc-stats dd{font-size:16px}
+  .tc-line{font-size:11px}
+  .tc-rookie{font-size:12px}
+  .tc-rookie b{font-size:19px}
+  .tc-more{font-size:12.5px}
+}
+@media (max-width:400px){ .tc-line{display:none} .tc-back .tc-name{font-size:14px} }
+@media (max-width:340px){ .tc-back{padding:7px;gap:3px} .tc-stats{gap:4px} .tc-stats div{padding:3px 6px} }
+@media (min-width:1024px) and (max-width:1279px){ .tcards{grid-template-columns:repeat(4,1fr)} }
 
 /* ---- hall of champions (history page): one poster per title ---- */
 .hall{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none;margin:0 -20px;padding:0 20px 4px}

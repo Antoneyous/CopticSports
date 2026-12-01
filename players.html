@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://coptichoops.com/players"><meta property="og:image" content="https://coptichoops.com/assets/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://coptichoops.com/assets/img/og.jpg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261130a"></head><body>
+<link rel="stylesheet" href="assets/css/style.css?v=20261201a"></head><body>
 <header id="topbar" class="topbar"></header>
 <section class="page-head"><div class="wrap"><h1>Players</h1></div></section>
 <section class="section first"><div class="wrap">
@@ -59,7 +59,7 @@ CS.nav("players"); CS.footer();
     const c = CS.colors[team] || {bg:"#1b405e",fg:"#ffffff"}, light = LIGHT.includes(c.bg.toLowerCase());
     const played = p.seasonList.filter(n=>n<5), t = p.tot;
     const mark = `<span class="tc-team">${team||"Free agent"}</span>`;
-    const face = p.photo ? `<img class="tc-photo" src="${p.photo}" alt="" loading="lazy">`
+    const face = p.photo ? `<img class="tc-photo" src="${p.photo}" alt="" loading="lazy" decoding="async">`
       : `<span class="tc-ini" aria-hidden="true">${CS.initials(p.name)}</span>`;
     const back = t.gp ? `<dl class="tc-stats">
           <div><dt>PPG</dt><dd>${f1(t.ppg)}</dd></div><div><dt>RPG</dt><dd>${f1(t.rpg)}</dd></div>
@@ -84,12 +84,18 @@ CS.nav("players"); CS.footer();
       </div></div>`;
   }
   // flip on tap; only one card shows its back at a time
-  document.getElementById("grid").addEventListener("click", e=>{
+  // the card gets its own GPU layer only while it's turning, then lets it go
+  const grid = document.getElementById("grid");
+  grid.addEventListener("pointerdown", e=>{ const tc = e.target.closest(".tc"); if(tc) tc.classList.add("flipping"); }, {passive:true});
+  grid.addEventListener("transitionend", e=>{ if(e.target.classList.contains("tc-in")) e.target.parentElement.classList.remove("flipping"); });
+  grid.addEventListener("click", e=>{
     const b = e.target.closest(".tc-flip"); if(!b) return;
     const tc = b.closest(".tc"), open = !tc.classList.contains("flipped");
+    tc.classList.add("flipping");
     document.querySelectorAll(".tc.flipped").forEach(x=>{ if(x!==tc) setFlip(x,false); });
     setFlip(tc, open);
-    (open ? tc.querySelector(".tc-more") : tc.querySelector(".tc-front .tc-flip")).focus({preventScroll:true});
+    // keyboard users get focus moved to the other side; taps and clicks don't (it forces extra work mid-flip)
+    if(e.detail===0) (open ? tc.querySelector(".tc-more") : tc.querySelector(".tc-front .tc-flip")).focus({preventScroll:true});
   });
   function setFlip(tc, on){
     tc.classList.toggle("flipped", on);
