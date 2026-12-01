@@ -744,3 +744,15 @@ details.glog .tbl td:first-child,details.glog .tbl th:first-child{background:var
   .poster-n{font-size:150px}
 }
 @media (max-width:639px){ .poster-next .more{display:none} }
+
+/* ---- home: volunteer sign-up card (hidden after Media Day) ---- */
+.vol{display:flex;align-items:center;gap:14px;padding:14px 16px;
+  background:linear-gradient(120deg,rgba(255,113,16,.32),rgba(255,113,16,.10) 70%),var(--surface);
+  box-shadow:inset 0 0 0 1px rgba(255,138,58,.55)}
+.vol-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+  background:var(--accent);color:#fff;box-shadow:0 0 0 4px rgba(255,113,16,.22)}
+.vol-ico svg{width:18px;height:18px}
+.vol-b{flex:1;min-width:0}
+.vol h3{font-size:16px;margin:0}
+.vol .cardp{font-size:13.5px;color:#f1d6c4}
+.vol .btn{flex:none;min-height:40px;padding:0 16px}

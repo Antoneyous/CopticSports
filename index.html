@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://coptichoops.com/"><meta property="og:image" content="https://coptichoops.com/assets/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://coptichoops.com/assets/img/og.jpg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261201a"></head><body>
+<link rel="stylesheet" href="assets/css/style.css?v=20261201d"></head><body>
 <header id="topbar" class="topbar"></header>
 
 <section class="hero">
@@ -31,6 +31,15 @@
     <div class="hero-cta" id="hero-cta"></div>
   </div>
 </section>
+
+<!-- Volunteer sign-up: shown until Media Day, then hidden automatically (script below). -->
+<section class="section" id="volunteer" hidden><div class="wrap">
+  <div class="card vol">
+    <span class="vol-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2.5h4v6.5h6.5v4H14v8.5h-4V13H3.5V9H10z"/></svg></span>
+    <div class="vol-b"><h3>Volunteer for Season 5</h3><p class="cardp">Serve with us on Sundays.</p></div>
+    <a class="btn" id="vol-btn" href="#" target="_blank" rel="noopener">Sign up</a>
+  </div>
+</div></section>
 
 <section class="section" id="live"><div class="wrap">
   <div class="sec-head"><h2>Watch live</h2>
@@ -64,6 +73,25 @@
 <script>
 CS.nav("home"); CS.footer();
 CS.liveSection(document.getElementById("livehost"));
+// Volunteer card: on the page until Media Day, gone from midnight that day (Tampa time).
+// The date is read from the Season 5 milestones, so moving Media Day there moves this too.
+(function(){
+  const sec = document.getElementById("volunteer");
+  document.getElementById("vol-btn").href = CS.social.volunteer;
+  let until = "2027-01-02", t;   // fallback until season5 data loads
+  const run = ()=>{
+    const show = CS.todayET() < until;
+    sec.hidden = !show;
+    clearTimeout(t);
+    if(show) t = setTimeout(run, Math.min(CS.et(until) - new Date() + 50, 2**31-1));
+  };
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) run(); });
+  run();
+  CS.data("season5").then(s=>{
+    const m = (s.milestones||[]).find(m=>/media/i.test(m.label));
+    if(m && m.date){ until = m.date; run(); }
+  });
+})();
 // Hero line and buttons follow registration: opens -> closes -> tip-off.
 CS.regWatch(async s=>{
   const el = document.getElementById("countdown"), cta = document.getElementById("hero-cta");
